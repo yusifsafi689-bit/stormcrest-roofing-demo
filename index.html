@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stormcrest Roofing (concept demo): roof replacement and storm repair</title>
+  <meta name="description" content="Concept website for a fictional roofing company. A 3D house you can turn, roof layers you can pull apart, a shingle color picker and an instant estimate range.">
+  <meta name="theme-color" content="#0F1924">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>document.documentElement.classList.add("js");</script>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.181.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.181.0/examples/jsm/"
+  } }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#estimate">Skip to the estimate</a>
+
+  <div class="sky" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <!-- Giant type sits behind the 3D house, like a magazine cover -->
+  <div class="bigtype bigtype--back" aria-hidden="true"><span class="bigtype__a" data-word-a>Weather</span></div>
+
+  <canvas class="stage" data-stage aria-hidden="true"></canvas>
+
+  <!-- The second word sits in front of the house, outlined, so the house shows through it -->
+  <div class="bigtype bigtype--front" aria-hidden="true"><span class="bigtype__b" data-word-b>tight</span></div>
+
+  <!-- Shown when WebGL is missing, and as the poster while the 3D loads -->
+  <div class="fallback-art" data-fallback aria-hidden="true">
+    <svg viewBox="0 0 400 260" role="presentation">
+      <defs>
+        <linearGradient id="fbRoof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4350"/><stop offset="1" stop-color="#242b34"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="236" rx="170" ry="14" fill="#000" opacity=".35"/>
+      <rect x="92" y="128" width="216" height="104" fill="#9aa6b2"/>
+      <g stroke="#8592a0" stroke-width="2">
+        <line x1="92" y1="146" x2="308" y2="146"/><line x1="92" y1="164" x2="308" y2="164"/><line x1="92" y1="182" x2="308" y2="182"/><line x1="92" y1="200" x2="308" y2="200"/><line x1="92" y1="218" x2="308" y2="218"/>
+      </g>
+      <path d="M70 134 L200 54 L330 134 Z" fill="url(#fbRoof)"/>
+      <g stroke="#1b2129" stroke-width="2" opacity=".8">
+        <line x1="96" y1="118" x2="304" y2="118"/><line x1="122" y1="102" x2="278" y2="102"/><line x1="148" y1="86" x2="252" y2="86"/><line x1="174" y1="70" x2="226" y2="70"/>
+      </g>
+      <rect x="66" y="134" width="268" height="5" fill="#d08a4e"/>
+      <rect x="120" y="160" width="34" height="30" fill="#ffc27a"/><rect x="246" y="160" width="34" height="30" fill="#ffc27a"/>
+      <rect x="184" y="172" width="32" height="60" fill="#2a2f36"/>
+    </svg>
+  </div>
+
+  <header class="hud-top">
+    <a class="brand" href="#storm" aria-label="Stormcrest Roofing, back to top">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 18 16 6l13 12" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M8 17v10h16V17" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      <span>Stormcrest<small>Roofing</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#layers">Layers</a>
+      <a href="#colors">Colors</a>
+      <a href="#estimate">Estimate</a>
+      <a href="#contact">Inspection</a>
+    </nav>
+    <a class="btn btn--call" href="tel:+17085550142" data-magnetic>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>
+      <span>(708) 555-0142</span>
+    </a>
+  </header>
+
+  <ol class="hud-index" aria-label="Page progress" data-index>
+    <li><a href="#storm" data-index-link="storm">Storm</a></li>
+    <li><a href="#layers" data-index-link="layers">Layers</a></li>
+    <li><a href="#colors" data-index-link="colors">Colors</a></li>
+    <li><a href="#estimate" data-index-link="estimate">Estimate</a></li>
+    <li><a href="#work" data-index-link="work">Services</a></li>
+    <li><a href="#contact" data-index-link="contact">Inspection</a></li>
+  </ol>
+
+  <main>
+    <section class="panel panel--hero" id="storm" data-section="storm">
+      <h1 class="visually-hidden">Weathertight roofs for Chicago's southwest suburbs</h1>
+      <div class="hero-copy" data-hero-copy>
+        <p class="lede">Roof replacement and storm repair for Chicago's southwest suburbs. Family-run, licensed and insured, with a written inspection report in 48 hours.</p>
+      </div>
+      <div class="hero-actions" data-hero-actions>
+        <a class="btn btn--solid" href="#estimate" data-magnetic>Get my estimate</a>
+        <a class="btn btn--ghost" href="#contact" data-magnetic>Book an inspection</a>
+        <p class="hint" data-hint><span class="hint__dot" aria-hidden="true"></span><span data-hint-text>Move your cursor over the roof. Click it.</span></p>
+      </div>
+    </section>
+
+    <section class="panel panel--right" id="layers" data-section="layers">
+      <div class="card">
+        <h2>What's under your shingles</h2>
+        <p>Scroll and the roof comes apart. A roof is five layers working together, and most leaks start in the ones you can't see.</p>
+        <ol class="layers" data-layer-list>
+          <li data-layer="ridge"><b>Ridge vent</b><span>Lets hot, wet attic air out so the decking doesn't rot.</span></li>
+          <li data-layer="shingles"><b>Architectural shingles</b><span>The armor. Rated for 110 to 130 mph winds when nailed to spec.</span></li>
+          <li data-layer="underlay"><b>Synthetic underlayment</b><span>The second line of defense when wind lifts a shingle.</span></li>
+          <li data-layer="ice"><b>Ice and water shield</b><span>Self-sealing membrane at the eaves, where ice dams push water uphill.</span></li>
+          <li data-layer="deck"><b>Decking</b><span>The plywood everything nails into. We replace soft boards, not just cover them.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="panel panel--left" id="colors" data-section="colors">
+      <div class="card">
+        <h2>Pick a color. Watch it go on.</h2>
+        <p>Try the shingle colors before you commit. Every swatch re-shingles the house in front of you.</p>
+        <div class="swatches" role="radiogroup" aria-label="Shingle color" data-swatches>
+          <button type="button" role="radio" aria-checked="true" data-color="charcoal" style="--sw:#2b2f35"><i></i><span>Charcoal</span></button>
+          <button type="button" role="radio" aria-checked="false" data-color="weathered" style="--sw:#6b6259"><i></i><span>Weathered wood</span></button>
+          <button type="button" role="radio" aria-checked="false" data-color="slate" style="--sw:#45576b"><i></i><span>Slate blue</span></button>
+          <button type="button" role="radio" aria-checked="false" data-color="barkwood" style="--sw:#5a3f2e"><i></i><span>Barkwood</span></button>
+          <button type="button" role="radio" aria-checked="false" data-color="driftwood" style="--sw:#8d8478"><i></i><span>Driftwood</span></button>
+        </div>
+        <p class="note">On-screen colors are close, not exact. We bring real samples to the inspection.</p>
+      </div>
+    </section>
+
+    <section class="panel panel--left" id="estimate" data-section="estimate">
+      <div class="card card--wide">
+        <h2>Ballpark your new roof</h2>
+        <p>Three questions, an honest range. The house changes shape as you go.</p>
+        <form class="calc" data-calc onsubmit="return false">
+          <label class="field">
+            <span class="field__top"><span>Home footprint</span><output data-out="area">1,800 sq ft</output></span>
+            <input type="range" min="800" max="3600" step="50" value="1800" data-in="area" aria-describedby="area-help">
+            <small id="area-help">The ground floor area of the house.</small>
+          </label>
+          <label class="field">
+            <span class="field__top"><span>Roof steepness</span><output data-out="pitch">6/12</output></span>
+            <input type="range" min="3" max="12" step="1" value="6" data-in="pitch" aria-describedby="pitch-help">
+            <small id="pitch-help">Rise per 12 inches. Most ranches are 4 to 6, most two-stories 6 to 9.</small>
+          </label>
+          <fieldset class="field">
+            <legend>Shingle line</legend>
+            <div class="seg" data-seg>
+              <label><input type="radio" name="line" value="arch" checked><span>Architectural</span></label>
+              <label><input type="radio" name="line" value="designer"><span>Designer</span></label>
+              <label><input type="radio" name="line" value="metal"><span>Standing-seam metal</span></label>
+            </div>
+          </fieldset>
+        </form>
+        <div class="result" aria-live="polite">
+          <p class="result__range"><span data-low>$8,700</span><span class="result__dash">to</span><span data-high>$14,100</span></p>
+          <p class="result__meta"><span data-squares>21.8 squares</span> of roof, tear-off and disposal included.</p>
+          <p class="note">Example pricing for this concept. Your roofer sets real numbers, and a final price always comes after an inspection.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel--right" id="work" data-section="work">
+      <div class="card">
+        <h2>What we do</h2>
+        <ul class="services">
+          <li><b>Roof replacement</b><span>Full tear-off, new decking where needed, done in one to two days.</span></li>
+          <li><b>Storm and hail repair</b><span>We document the damage and meet your insurance adjuster on the roof.</span></li>
+          <li><b>Gutters and downspouts</b><span>Seamless aluminum and copper, sized for Chicago downpours.</span></li>
+          <li><b>Inspections</b><span>Free, with photos of every problem we find, written up in plain English.</span></li>
+        </ul>
+        <div class="reviews-slot">
+          <p><b>Your Google reviews go here.</b> On a real build, this pulls in the roofer's latest reviews automatically. Nothing on this page is a made-up review.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel panel--left" id="contact" data-section="contact">
+      <div class="card">
+        <h2>Get a free inspection</h2>
+        <p>Tell us where the house is. We call back the same day to pick a time.</p>
+        <form class="contact" data-contact novalidate>
+          <label><span>Name</span><input name="name" autocomplete="name" required></label>
+          <label><span>Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+          <label><span>ZIP code</span><input name="zip" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" required></label>
+          <label><span>What's going on?</span>
+            <select name="issue">
+              <option>Leak or water stain</option>
+              <option>Storm or hail damage</option>
+              <option>Old roof, thinking of replacing</option>
+              <option>Gutters</option>
+            </select>
+          </label>
+          <p class="form-error" data-form-error role="alert" hidden></p>
+          <button class="btn btn--solid btn--submit" type="submit" data-submit><span data-submit-label>Request inspection</span></button>
+          <p class="form-done" data-form-done hidden>Request received. This is a demo site, so nothing was actually sent.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hud-bottom">
+    <p class="credit">Concept site by Yusif Safi. Stormcrest Roofing is a fictional company.</p>
+    <p class="scrollcue" data-scrollcue><span aria-hidden="true" class="scrollcue__line"></span>Scroll to explore</p>
+    <button class="toggle" type="button" aria-pressed="true" data-storm-toggle><span class="toggle__track" aria-hidden="true"><span></span></span>Storm</button>
+  </footer>
+
+  <div class="labels3d" aria-hidden="true" data-labels>
+    <span data-label="ridge">Ridge vent</span>
+    <span data-label="shingles">Shingles</span>
+    <span data-label="underlay">Underlayment</span>
+    <span data-label="ice">Ice and water shield</span>
+    <span data-label="deck">Decking</span>
+  </div>
+</body>
+</html>
